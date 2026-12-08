@@ -27,17 +27,17 @@
   </defs>
 </svg>
 
-<section id="intro" aria-label="Enter The American Dream">
+<section id="intro" aria-label="Enter The American Dream: choose light or dark mode">
   <div class="intro-blocks"></div>
-  <svg class="intro-brain" aria-hidden="true"><use href="#brain"/></svg>
   <h1 class="intro-title"></h1>
-  <div class="intro-choice">
-    <p class="intro-q">Which would you like to see first?</p>
-    <div class="opts">
-      <button class="opt light" data-pick="light"><div class="pill"><span>Light mode</span><small>see the dream</small></div></button>
-      <button class="opt dark" data-pick="dark"><div class="pill"><span>Dark mode</span><small>see it break</small></div></button>
-    </div>
-  </div>
+  <button class="half l" data-pick="light" aria-label="Light mode: see the dream">
+    <div class="hin"><svg class="sb" aria-hidden="true"><use href="#brain"/></svg><p class="st" aria-hidden="true">The American Dream</p></div>
+    <div class="lab"><div class="pill"><span>Light mode</span><small>see the dream</small></div></div>
+  </button>
+  <button class="half r" data-pick="dark" aria-label="Dark mode: see it break">
+    <div class="hin"><svg class="sb" aria-hidden="true"><use href="#brain"/></svg><p class="st" aria-hidden="true">The American Dream</p></div>
+    <div class="lab"><div class="pill"><span>Dark mode</span><small>see it break</small></div></div>
+  </button>
 </section>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="pillgrain" x="-60%" y="-150%" width="220%" height="400%"><feGaussianBlur in="SourceGraphic" stdDeviation="14" result="b"/><feTurbulence baseFrequency=".8" numOctaves="2" result="n"/><feDisplacementMap in="b" in2="n" scale="16"/></filter></defs></svg>

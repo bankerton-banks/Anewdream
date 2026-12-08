@@ -239,3 +239,33 @@ body.dark .orb svg path{fill:#425367}
   body.dark .timeline button:nth-of-type(n){position:absolute;left:var(--px);top:var(--py);translate:-50% -50%;grid-column:auto;grid-row:auto;width:auto;padding:.1em .3em;white-space:nowrap}
   body.dark .timeline button:hover,body.dark .timeline button:nth-of-type(even):hover{transform:none}
 }
+
+/* entry page: split screen. Left half is light, right half is dark; hover widens a half, click sweeps it across */
+@property --seam{syntax:'<percentage>';inherits:true;initial-value:50%}
+#intro{display:block;--seam:50%;transition:opacity .7s,visibility .7s,--seam .7s cubic-bezier(.22,1,.36,1)}
+body #intro .intro-title,body #intro .intro-blocks{display:none}
+#intro:not(.picked):has(.half.l:hover),#intro:not(.picked):has(.half.l:focus-visible){--seam:57%}
+#intro:not(.picked):has(.half.r:hover),#intro:not(.picked):has(.half.r:focus-visible){--seam:43%}
+#intro.pick-light{--seam:100%}
+#intro.pick-dark{--seam:0%}
+.half{position:absolute;top:0;bottom:0;overflow:hidden;cursor:pointer;border:0;outline:0;font:inherit;text-align:center;background:var(--hb);color:var(--hc)}
+.half.l{left:0;width:var(--seam);--hb:#fff;--hc:#9F5EE9}
+.half.r{right:0;width:calc(100% - var(--seam));--hb:#625274;--hc:#D3D3D3}
+.hin{position:absolute;top:0;bottom:0;width:100vw;pointer-events:none}
+.half.l .hin{left:0}
+.half.r .hin{right:0}
+.hin .sb{position:absolute;top:25vh;left:0;right:0;margin:0 auto;height:40vh;width:min(88vw,1100px);animation:breathe 7s ease-in-out infinite}
+.hin .st{position:absolute;top:calc(var(--m) - .16em);left:0;right:0;font-size:calc((100vw - 2*var(--m)) / 8.5);line-height:1;letter-spacing:var(--tr-display);white-space:nowrap}
+.lab{position:absolute;left:0;right:0;bottom:calc(var(--m) + 24px);display:flex;flex-direction:column;align-items:center;gap:8px;white-space:nowrap;transition:opacity .35s,transform .8s cubic-bezier(.22,1,.36,1)}
+.lab span{font-size:var(--fs-headline);line-height:1;letter-spacing:var(--tr-headline)}
+.lab small{font-size:var(--fs-small);letter-spacing:var(--tr-text)}
+.half:hover .lab,.half:focus-visible .lab{transform:scale(1.06)}
+#intro.picked .lab{opacity:0}
+#intro.picked .half{pointer-events:none}
+
+/* blurry grainy bubbles behind Light / Dark */
+.lab{gap:0}
+.lab span{font-size:var(--fs-body)}
+.half.l .pill{--pc:#A16AE9;color:#fff}
+.half.r .pill{--pc:#527373;color:#D3D3D3}
+.pill{padding:clamp(12px,1.4vw,22px) clamp(26px,3vw,48px)}

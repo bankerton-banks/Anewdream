@@ -176,11 +176,11 @@ const intro = $('#intro');
 let entering = false;
 function enter(m) { // pick a mode, let the entry page show it, then step into the site
   if (entering) return; entering = true;
-  intro.classList.add('picked'); if (m === 'dark') intro.classList.add('to-dark'); // skip the dark intro scene
+  intro.classList.add('picked', 'pick-' + m); // the chosen half sweeps across the screen
   setMode(m, false);
-  setTimeout(() => intro.classList.add('gone'), calm ? 0 : m === 'dark' ? 250 : 600);
+  setTimeout(() => intro.classList.add('gone'), calm ? 0 : 650);
 }
-$$('.opt').forEach(b => b.onclick = e => { e.stopPropagation(); enter(b.dataset.pick); });
+$$('[data-pick]').forEach(b => b.onclick = e => { e.stopPropagation(); enter(b.dataset.pick); });
 
 /* ---------- mode ---------- */
 function setMode(m, animate) {
