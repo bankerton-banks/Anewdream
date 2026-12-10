@@ -141,7 +141,8 @@ const picSet = (years, k) => Object.entries(years).map(([y, [head, fit]]) => ({ 
 const lightPics = picSet({ 1900: ['The 1900 Census', 'contain'], 1910: ['Glacier National Park', 'cover'], 1920: ['The Nineteenth Amendment', 'cover'], 1940: ['Arsenal of Democracy', 'cover'], 1950: ['Buy Now, Pay Later', 'contain'], 1960: ['Televised Debates', 'cover'], 1980: ['CNN Launches', 'cover'], 2000: ['The 2000 Census', 'contain'], 2020: ['Essential Workers', 'cover'] }, 0);
 const darkPics = picSet({ 1900: ['Jim Crow Laws', 'cover'], 1910: ['Angel Island', 'cover'], 1920: ['Prohibition', 'cover'], 1940: ['Fingerprint Registration', 'cover'], 1960: ['Ruby Bridges', 'cover'], 1980: ['Inflation', 'cover'], 2000: ['The Dot-Com Bubble', 'cover'], 2020: ['Black Lives Matter', 'cover'] }, 1);
 const pics = () => mode === 'dark' ? darkPics : lightPics;
-const openable = () => [...list(), ...pics()].sort((a, b) => a.year - b.year);
+const textCard = item => ({ ...item, summary: item.title, body: [], head: mode === 'dark' ? 'The dream breaking' : 'The dream', textOnly: true });
+const openable = () => galleryList().map(i => i.yc && !i.pic ? textCard(i) : i).sort((a, b) => a.year - b.year);   // every card the gallery shows, text-only ones too
 function galleryList() {   // every picture plus a card for each year of the 20th century, in order (dark uses the dark line + images/years/dark/)
   const k = mode === 'dark' ? 1 : 0;
   const cards = Array.from({ length: 126 }, (_, n) => { const y = String(1900 + n); return pics().find(c => c.year === y) || { year: y, id: 'y' + y, title: YEAR_EVENTS[y][k], img: k ? `images/years/dark/${y}.jpg` : `images/years/${y}.jpg`, fit: 'cover', yc: true }; });
@@ -161,7 +162,7 @@ function renderGallery() {
       img.onerror = () => { t.classList.add('noimg'); img.remove(); };
       t.append(el('b', { textContent: item.year }), img, el('span', { textContent: item.title }));
       if (!item.pic) {
-        t.addEventListener('click', () => { pinned = item.year; setYear(pinned); });
+        t.addEventListener('click', () => { pinned = item.year; setYear(pinned); open(textCard(item)); });
         $('.gallery').append(t); return;
       }
     } else t.append(el('b', { textContent: item.year }), el('img', { src: encodeURI(item.img), alt: item.title }), el('span', { textContent: item.title }));   // photo tiles: just the picture and a year bubble
@@ -266,20 +267,30 @@ let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout
 
 /* ---------- modal ---------- */
 // opened views that run the photo edge to edge; the value is where to hold the crop
-const BLEED = { 'images/regular/light/founders.jpg': '50% 45%', 'images/regular/light/disney.jpg': '50% 40%', 'images/regular/light/creators.jpg': '50% 30%', 'images/regular/light/titleix.jpg': '50% 50%', 'images/years/regular/2020.jpg': '50% 35%', 'images/regular/dark/afford.jpg': '50% 35%', 'images/regular/dark/immigration.jpg': '50% 25%', 'images/regular/dark/opioid.jpg': '50% 50%' };
+const BLEED = { 'images/regular/light/founders.jpg': '50% 45%', 'images/regular/light/creators.jpg': '50% 30%', 'images/years/regular/2020.jpg': '50% 35%', 'images/regular/dark/afford.jpg': '50% 35%', 'images/regular/dark/immigration.jpg': '50% 25%', 'images/regular/dark/opioid.jpg': '50% 50%', 'images/regular/light/ai.jpg': '50% 48%' };
 const original = src => src.replace(/^images\/(light|dark)\//, 'images/regular/$1/');   // tiles are duotone; the opened view shows the original photo
+const IMGRIGHT = ['images/years/regular/dark/1980.jpg'];   // small photo on the right, text on the left
+const NOSCROLL = ['images/years/regular/1950.jpg'];   // fits the panel as is, so it does not scroll
+const FULLIMG = ['images/years/regular/1900.jpg'];   // tall documents: the whole image at full width, scroll to see all of it
 function open(item) {
   if ($('#modal').hidden) lastFocus = document.activeElement;
   const changed = current && current.year !== item.year;
   current = item; tag.classList.remove('show');
   $('#modal').hidden = false; document.body.style.overflow = 'hidden';
   $('#m-title').textContent = item.head || item.title;
-  const y = $('.m-year'); y.textContent = item.year;
+  const y = $('.m-year'); y.innerHTML = String(item.year).replace(/7(?=7)/g,'<i class="k77">7</i>');
   if (changed) { y.classList.remove('roll'); void y.offsetWidth; y.classList.add('roll'); }
   const sc = $('.scroll'); sc.innerHTML = '';
   const lead = el('div', { className: 'lead' }), fig = el('figure'), img = el('img', { src: encodeURI(item.full || original(item.img)), alt: item.title });
   const hold = BLEED[item.full || original(item.img)];
-  $('#modal .body').classList.toggle('bleed', !!hold); if (hold) img.style.objectPosition = hold;
+  const words = [item.summary, ...item.body].join(' ').split(/\s+/).filter(Boolean).length;
+  const little = words <= 70;   // not much to read: let the photo fill the panel with the line sitting on top of it
+  const NOBLEED = ['images/regular/light/ecoa.jpg', 'images/years/regular/1900.jpg', 'images/regular/light/disney.jpg', 'images/regular/light/titleix.jpg', 'images/years/regular/1950.jpg', 'images/years/regular/dark/1910.jpg', 'images/years/regular/dark/1980.jpg'];   // seal artwork: show it whole, never cropped
+  $('#modal .body').classList.toggle('imgright', IMGRIGHT.includes(item.full || original(item.img)));
+  $('#modal .body').classList.toggle('noscroll', NOSCROLL.includes(item.full || original(item.img)));
+  $('#modal .body').classList.toggle('fullimg', FULLIMG.includes(item.full || original(item.img)));
+  $('#modal .body').classList.toggle('textonly', !!item.textOnly);
+  $('#modal .body').classList.toggle('bleed', !item.textOnly && !NOBLEED.includes(item.full || original(item.img)) && (!!hold || little)); if (hold) img.style.objectPosition = hold;
   img.onerror = () => { img.onerror = null; img.src = encodeURI(item.img); };
   fig.append(img);
   if (item.extra) { // second photo cross-fades on hover
@@ -287,8 +298,16 @@ function open(item) {
     fig.onmouseenter = () => { two.style.opacity = 1; img.style.opacity = 0; };
     fig.onmouseleave = () => { two.style.opacity = 0; img.style.opacity = 1; };
   }
-  const txt = el('div'), more = el('button', { textContent: 'Read more' });
-  txt.append(el('p', { textContent: item.summary })); if (item.body.length) txt.append(more); lead.append(fig, txt);
+  const txt = el('div'), more = el('button', { innerHTML: '<span>Read more</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>' }); more.setAttribute('aria-label', 'Read more');
+  txt.append(el('p', { textContent: item.summary }));
+  const mbody = $('#modal .body'), isBleed = mbody.classList.contains('bleed');
+  $$('#modal .body > .bubble, #modal .body > .bubble-btn').forEach(n => n.remove());
+  mbody.style.setProperty('--ph', sc.clientHeight + 'px');
+  if (isBleed) {   // photo scrolls at its full size; the caption bubble and arrow ride along the bottom of the photo and leave with it
+    txt.className = 'bubble'; lead.append(fig, txt);
+    if (item.body.length) { more.classList.add('bubble-btn'); lead.append(more); }
+    img.onload = progress;
+  } else { lead.append(...(item.textOnly ? [el('b', { textContent: item.year }), txt] : [fig, txt])); if (item.body.length) txt.append(more); }
   const full = el('div', { className: 'full' });
   item.body.forEach(p => full.append(el('p', { textContent: p })));
   more.onclick = () => sc.scrollTo({ top: full.offsetTop - sc.offsetTop, behavior: calm ? 'auto' : 'smooth' });
@@ -302,10 +321,15 @@ function close() {
   lastFocus && lastFocus.isConnected && lastFocus.focus({ preventScroll: true });
   setYear(pinned);
 }
-function step(d) { const l = openable(), i = l.indexOf(current); open(l[(i + d + l.length) % l.length]); }
+function step(d) {
+  const l = openable(); let i = l.findIndex(x => x.id === current.id);
+  if (i < 0) { const y = +current.year; i = d > 0 ? l.map(x => +x.year).filter(v => v <= y).length - 1 : l.map(x => +x.year).filter(v => v < y).length; }   // text-only year card: carry on from its place in the timeline
+  open(l[(i + d + l.length) % l.length]);
+}
 function progress() {
   const s = $('.scroll'), max = s.scrollHeight - s.clientHeight;
-  $('.track i').style.top = `calc(${max > 0 ? s.scrollTop / max : 0} * (100% - 40px))`;
+  $('.track').style.visibility = max > 0 || !$('#modal .body').classList.contains('bleed') ? '' : 'hidden';
+  $('.track i').style.top = `calc(${max > 0 ? s.scrollTop / max : 0} * (100% - var(--th)))`;
 }
 $('.scroll').addEventListener('scroll', progress);
 $('.close').onclick = close; $('.scrim').onclick = close;
@@ -400,7 +424,12 @@ function setMode(m, animate) {
   $$('.timeline button[data-year]').forEach(b => { const p = SLOTS[SHUFFLE[b.dataset.year] - 1]; b.style.setProperty('--px', m === 'dark' ? p[0] + '%' : ''); b.style.setProperty('--py', m === 'dark' ? p[1] + '%' : ''); });
   renderGallery(); layCanvas(true); layIntro(); fillRuler(); applyLevel(); setYear(pinned);
   if (!$('#about').hidden) shatter();
-  if (openYear) { current = null; open(list().find(i => i.year === openYear)); } // same year, other side
+  if (openYear) {   // the same year on the other side: that side's own event, or the nearest year it has one for
+    current = null;
+    const l = openable(), same = l.filter(i => i.year === openYear);
+    const target = same.find(i => !i.textOnly) || same[0] || l.slice().sort((a, b) => Math.abs(a.year - openYear) - Math.abs(b.year - openYear))[0];
+    target ? open(target) : close();
+  }
   if (animate && !calm) {
     const f = $('.flash'); f.innerHTML = '<i></i>'.repeat(9);
     setTimeout(() => f.innerHTML = '', 700);
