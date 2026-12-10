@@ -24,7 +24,7 @@ YEARS.forEach(y => {
   const b = el('button', { textContent: y }); b.dataset.year = y;
   b.addEventListener('mouseenter', () => { setYear(y); reveal(y); });
   b.addEventListener('focus', () => { setYear(y); reveal(y); });
-  b.addEventListener('click', () => { pinned = pinned === y ? null : y; setYear(pinned); b.classList.add('seen'); if (pinned) reveal(pinned, true); });
+  b.addEventListener('click', () => { pinned = y; setYear(pinned); b.classList.add('seen'); reveal(pinned, true); });   // hover previews, click keeps it
   timeline.append(b);
 });
 timeline.addEventListener('mouseleave', () => { clearTimeout(revealT); setYear(pinned); });
@@ -39,7 +39,7 @@ const ENDS = { '1776': ['Congress adopts the Declaration of Independence.', 'A n
   if (+y % 5 === 0 || y === '1776' || y === '2026') r.dataset.t5 = '';
   r.append(el('b', { textContent: y }), el('span'));
   r.addEventListener('mouseenter', () => { setYear(y); reveal(y); });
-  r.addEventListener('click', () => { pinned = pinned === y ? null : y; setYear(pinned); if (pinned) reveal(pinned, true); });
+  r.addEventListener('click', () => { pinned = y; setYear(pinned); reveal(pinned, true); });
   ruler.append(r);
 });
 timeline.append(ruler);
@@ -161,10 +161,10 @@ function renderGallery() {
       img.onerror = () => { t.classList.add('noimg'); img.remove(); };
       t.append(el('b', { textContent: item.year }), img, el('span', { textContent: item.title }));
       if (!item.pic) {
-        t.addEventListener('click', () => { pinned = pinned === item.year ? null : item.year; setYear(pinned); });
+        t.addEventListener('click', () => { pinned = item.year; setYear(pinned); });
         $('.gallery').append(t); return;
       }
-    } else t.append(el('img', { src: encodeURI(item.img), alt: item.title }), el('span', { textContent: item.title }));
+    } else t.append(el('b', { textContent: item.year }), el('img', { src: encodeURI(item.img), alt: item.title }), el('span', { textContent: item.title }));   // photo tiles: just the picture and a year bubble
     t.addEventListener('click', () => open(item));
     t.addEventListener('mousemove', e => {
       const r = t.getBoundingClientRect();
@@ -178,20 +178,23 @@ function renderGallery() {
 
 /* ---------- dark: an infinite canvas. Drag or swipe to roam; it wraps in every direction ---------- */
 const stage = $('.gallery');
-const cv = { x: 0, y: 0, W: 0, H: 0, tw: 0, th: 0, pos: [], tiles: [], raf: 0, drag: null, moved: false, vx: 0, vy: 0, anim: 0 };
+const cv = { z: 1, zmin: .3, x: 0, y: 0, W: 0, H: 0, tw: 0, th: 0, pos: [], tiles: [], raf: 0, drag: null, moved: false, vx: 0, vy: 0, anim: 0 };
 const isCanvas = () => mode === 'dark' && matchMedia('(min-width:900px)').matches;
 const wrap = (v, n) => ((v % n) + n) % n;
 const rnd = i => ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000;
 function paint() {
   if (!cv.W) return;
+  const z = cv.z, PW = cv.W * z, PH = cv.H * z, mx = cv.tw * z, my = cv.th * z;   // z: how far the pinch has zoomed the whole canvas
   cv.tiles.forEach((t, i) => {
     const p = cv.pos[i];
-    t.style.translate = `${Math.round(wrap(p[0] + cv.x, cv.W) - cv.tw)}px ${Math.round(wrap(p[1] + cv.y, cv.H) - cv.th)}px`;
+    const cx = wrap(z * (p[0] + cv.tw / 2) + cv.x + mx, PW) - mx, cy = wrap(z * (p[1] + cv.th / 2) + cv.y + my, PH) - my;   // where this tile's middle lands
+    t.style.translate = `${Math.round(cx - cv.tw / 2)}px ${Math.round(cy - cv.th / 2)}px`;
+    t.style.scale = z === 1 ? '' : z;
   });
 }
 function layCanvas(fresh) {
   cv.tiles = $$('.tile');
-  if (!isCanvas() || !cv.tiles.length) { cv.W = 0; cv.tiles.forEach(t => t.style.translate = ''); return; }
+  if (!isCanvas() || !cv.tiles.length) { cv.W = 0; cv.tiles.forEach(t => { t.style.translate = ''; t.style.scale = ''; }); return; }
   const oldTw = cv.tw; cv.tw = cv.tiles[0].offsetWidth; cv.th = cv.tiles[0].offsetHeight;
   const n = cv.tiles.length, cw = cv.tw * 1.32, ch = cv.th * 1.45;
   const cols = Math.max(1, Math.round(Math.sqrt(n * (innerWidth / innerHeight) * (ch / cw)))), rows = Math.max(1, Math.round(n / cols));   // as many columns as suits this many tiles
@@ -203,15 +206,17 @@ function layCanvas(fresh) {
     for (let c = 0; c < k; c++) { const i = from + c;
       cv.pos.push([(c + (rw % 2) * .5) * sw + rnd(i) * (sw - cv.tw) * .5, rw * sh + rnd(i + 500) * (sh - cv.th) * .6]); }
   }
-  if (fresh) { cv.x = 110 - cv.pos[0][0]; cv.y = 210 - cv.pos[0][1]; }
+  cv.zmin = Math.max(.3, innerWidth / (cv.W - 2 * cv.tw) * 1.03, innerHeight / (cv.H - 2 * cv.th) * 1.03);   // zoomed out any further, the canvas would run out of tiles
+  if (fresh) { cv.z = 1; cv.x = 110 - cv.pos[0][0]; cv.y = 210 - cv.pos[0][1]; }
   else if (oldTw && oldTw !== cv.tw) { const s = cv.tw / oldTw, cx = innerWidth / 2, cy = innerHeight / 2 + 50; cv.x = cx - s * (cx - cv.x); cv.y = cy - s * (cy - cv.y); }   // zoom about the middle of the screen
   paint();
 }
 function panTo(y) {   // glide to the nearest copy of this year's first tile
   const i = cv.tiles.findIndex(t => t.dataset.year === y); if (i < 0 || !cv.W) return;
   const norm = (d, n) => { d = wrap(d, n); return d > n / 2 ? d - n : d; };
-  const tx = cv.x + norm(innerWidth / 2 - (cv.pos[i][0] - cv.tw / 2) - cv.x, cv.W);
-  const ty = cv.y + norm(innerHeight / 2 + 50 - (cv.pos[i][1] - cv.th / 2) - cv.y, cv.H);
+  cv.z = Math.max(cv.z, cv.zmin);
+  const tx = cv.x + norm(innerWidth / 2 - (cv.z * (cv.pos[i][0] + cv.tw / 2) + cv.x), cv.W * cv.z);
+  const ty = cv.y + norm(innerHeight / 2 + 50 - (cv.z * (cv.pos[i][1] + cv.th / 2) + cv.y), cv.H * cv.z);
   cancelAnimationFrame(cv.raf);
   if (calm) { cv.x = tx; cv.y = ty; paint(); return; }
   const x0 = cv.x, y0 = cv.y, t0 = performance.now();
@@ -243,11 +248,19 @@ addEventListener('pointerup', () => {
 });
 stage.addEventListener('click', e => { if (cv.moved) { e.stopPropagation(); e.preventDefault(); } }, true);   // a drag is not a click
 stage.addEventListener('dragstart', e => e.preventDefault());
+function zoomAt(px, py, nz) {   // pinch: zoom the canvas about the fingers
+  nz = Math.min(2.6, Math.max(cv.zmin, nz)); const k = nz / cv.z; if (k === 1) return;
+  cv.x = px - (px - cv.x) * k; cv.y = py - (py - cv.y) * k; cv.z = nz; paint();
+}
 stage.addEventListener('wheel', e => {
-  if (!isCanvas() || e.ctrlKey || e.metaKey) return;
+  if (!isCanvas()) return;
   e.preventDefault(); cancelAnimationFrame(cv.raf);
+  if (e.ctrlKey || e.metaKey) { zoomAt(e.clientX, e.clientY, cv.z * Math.exp(-e.deltaY * .012)); return; }   // a trackpad pinch arrives as Ctrl + wheel
   cv.x -= e.deltaX; cv.y -= e.deltaY; paint();
 }, { passive: false });
+let z0 = 1;
+stage.addEventListener('gesturestart', e => { e.preventDefault(); z0 = cv.z; });   // Safari pinch
+stage.addEventListener('gesturechange', e => { e.preventDefault(); if (isCanvas()) zoomAt(e.clientX, e.clientY, z0 * e.scale); });
 canvasReady = true;
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => layCanvas(!cv.W), 120); });
 
@@ -357,6 +370,17 @@ $('#intro').addEventListener('pointermove', e => { // letters shy away from the 
     s.style.transform = f ? `translate(${dx/d*f*k}px,${dy/d*f*k}px)` : '';
   });
 });
+/* entry title: split into letters (both halves share one set of positions) that shy away from the cursor */
+$$('.hin .st').forEach(p => { const txt = p.textContent; p.textContent = ''; [...txt].forEach(c => p.append(el('span', { textContent: c, className: c === ' ' ? 'sp' : '' }))); });
+$('#intro').addEventListener('pointermove', e => {
+  if (calm) return;
+  $$('.hin .st span').forEach(s => {
+    const r = s.getBoundingClientRect(), dx = r.x + r.width / 2 - e.clientX, dy = r.y + r.height / 2 - e.clientY, d = Math.hypot(dx, dy);
+    const range = 130, f = d < range ? (range - d) / range : 0;
+    s.style.transform = f ? `translate(${dx / d * f * 30}px,${dy / d * f * 30}px)` : '';
+  });
+});
+$('#intro').addEventListener('pointerleave', () => $$('.hin .st span').forEach(s => s.style.transform = ''));
 const intro = $('#intro');
 let entering = false;
 function enter(m) { // pick a mode, let the entry page show it, then step into the site
@@ -386,8 +410,8 @@ $$('.mode button').forEach(b => b.onclick = () => setMode(mode === 'dark' ? 'lig
 
 /* ---------- click out of a pinned year (light mode) ---------- */
 document.addEventListener('click', e => {
-  if (mode !== 'light' || current || !pinned) return;
-  if (e.target.closest('.timeline button, .tile, .mode, header, #modal, #intro')) return;
+  if (current || !pinned) return;
+  if (e.target.closest('.timeline, .yr, .zoom, .tile, .mode, header, #modal, #intro')) return;
   pinned = null; setYear(null);
 });
 

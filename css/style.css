@@ -445,8 +445,8 @@ body #home.lvl3 .ruler{padding-right:30px}
 }
 /* dark zoom buttons: solid vector circles (#625274) with the + and - built in, so they stay centered */
 @media (min-width:900px){
-  body.dark #home .zoom button,body.dark #home .zoom button:hover,body.dark #home .zoom button:disabled:hover{border:0;padding:0;font-size:0;color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23625274'/%3E%3Cpath d='M8 14H20' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-  body.dark #home .zoom button:last-child,body.dark #home .zoom button:last-child:hover,body.dark #home .zoom button:last-child:disabled:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23625274'/%3E%3Cpath d='M8 14H20M14 8V20' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
+  body.dark #home .zoom button,body.dark #home .zoom button:hover,body.dark #home .zoom button:disabled:hover{border:0;padding:0;font-size:0;color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23527473'/%3E%3Cpath d='M8 14H20' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  body.dark #home .zoom button:last-child,body.dark #home .zoom button:last-child:hover,body.dark #home .zoom button:last-child:disabled:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23527473'/%3E%3Cpath d='M8 14H20M14 8V20' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
   body.dark #home .zoom button{transition:transform .5s var(--ease),opacity .3s}
   body.dark #home .zoom button:hover{transform:scale(1.1)}
   body.dark #home .zoom button:disabled{opacity:.45}
@@ -461,5 +461,42 @@ body #home.lvl3 .ruler{padding-right:30px}
   body.dark #home .zoom{left:268px}
   body.dark .sdot{background:#D3D3D3}
 }
-@media (min-width:900px){body.dark .mode svg{border-radius:8px;box-shadow:0 0 0 1px rgba(211,211,211,.55)}}
+@media (min-width:900px){body.dark .mode svg{border-radius:8px;box-shadow:none}}
 @media (min-width:900px){body.dark .gallery{z-index:1}body.dark #home::before{pointer-events:auto}}
+
+/* photos run full bleed inside their tile: a touch of overscale crops off the white scan edges and borders baked into the images */
+.tile:not(.ycard) img{width:100%;height:100%;object-fit:cover;padding:0;transform:scale(1.16);transform-origin:center}
+.tile:not(.ycard):hover img,.tile:not(.ycard):focus-visible img{transform:scale(1.24)}
+
+/* dark side panel: solid #625274 glass, a clean edge instead of the fading gradient */
+@media (min-width:900px){
+  body.dark #home::before{width:360px;background:rgba(98,82,116,.78);-webkit-mask-image:none;mask-image:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+
+/* year cards that have a photo show just the photo: no purple year pill */
+.ycard:not(.noimg) b{display:none}
+
+/* entry: solid light / dark buttons, and letters that move out of the cursor's way */
+.pill::before{filter:none}
+.hin .st span{display:inline-block;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.hin .st span.sp{white-space:pre}
+
+/* entry: the brain is the background, zoomed in so far it fills both halves */
+.hin .sb{top:50%;left:50%;right:auto;margin:0;height:auto;width:110vw;aspect-ratio:660/480;translate:-50% -50%;animation:none;opacity:.55}
+
+/* picture tiles show no text: a year bubble sits on top of the image instead */
+.tile:not(.noimg) span{display:none!important}
+.tile:not(.noimg)>b{position:absolute;left:12px;top:12px;z-index:2;display:block;font-weight:400;font-size:var(--fs-ui);line-height:1;letter-spacing:var(--tr-text);padding:.32em .8em;border-radius:99px;background:#fff;color:#9F5EE9;box-shadow:0 1px 10px rgba(40,20,70,.18);pointer-events:none}
+body.dark .tile:not(.noimg)>b{background:#D3D3D3;color:#625274}
+@media (min-width:900px){
+  #home.lvl2 .tile:not(.noimg)>b{left:9px;top:9px;font-size:13px}
+  #home.lvl3 .tile:not(.noimg)>b{left:7px;top:7px;font-size:11px}
+}
+
+@media (min-width:900px){body.dark .tile{will-change:translate,scale}}
+
+/* light mode: the cursor tag already gives the year, so photo tiles carry no bubble */
+body:not(.dark) .tile:not(.noimg)>b{display:none}
+
+/* dark mode too: picture tiles carry no year bubble (the cursor tag gives the year) */
+body.dark .tile:not(.noimg)>b{display:none}
