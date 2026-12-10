@@ -18,13 +18,24 @@ const RING = [[0,0],[.14,.06],[.29,0],[.43,.06],[.57,0],[.71,.06],[.86,0],[1,.06
               [1,.36],[.94,.52],[1,.68],                                                  // right
               [.04,1],[.21,.94],[.38,1],[.55,.94],[.72,1],[.88,.94],[1,1]];             // bottom
 
+/* clicking a year: the gallery moves to it first, then its entry opens in inspection */
+let openT = 0;
+function openSoon(y) {
+  clearTimeout(openT);
+  openT = setTimeout(() => {
+    if (pinned !== y || !$('#modal').hidden) return;
+    const l = openable().filter(i => String(i.year) === String(y));
+    const t = l.find(i => !i.textOnly) || l[0];
+    if (t) open(t);
+  }, calm ? 0 : 750);
+}
 /* ---------- timeline ---------- */
 const timeline = $('.timeline');
 YEARS.forEach(y => {
   const b = el('button', { textContent: y }); b.dataset.year = y;
   b.addEventListener('mouseenter', () => { setYear(y); reveal(y); });
   b.addEventListener('focus', () => { setYear(y); reveal(y); });
-  b.addEventListener('click', () => { pinned = y; setYear(pinned); b.classList.add('seen'); reveal(pinned, true); });   // hover previews, click keeps it
+  b.addEventListener('click', () => { pinned = y; setYear(pinned); b.classList.add('seen'); reveal(pinned, true); openSoon(y); });   // hover previews; click shows where the year is, then opens it
   timeline.append(b);
 });
 timeline.addEventListener('mouseleave', () => { clearTimeout(revealT); setYear(pinned); });
@@ -39,7 +50,7 @@ const ENDS = { '1776': ['Congress adopts the Declaration of Independence.', 'A n
   if (+y % 5 === 0 || y === '1776' || y === '2026') r.dataset.t5 = '';
   r.append(el('b', { textContent: y }), el('span'));
   r.addEventListener('mouseenter', () => { setYear(y); reveal(y); });
-  r.addEventListener('click', () => { pinned = y; setYear(pinned); reveal(pinned, true); });
+  r.addEventListener('click', () => { pinned = y; setYear(pinned); reveal(pinned, true); openSoon(y); });
   ruler.append(r);
 });
 timeline.append(ruler);

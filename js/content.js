@@ -459,7 +459,7 @@ window.ITEMS = [
   "year": "2010",
   "mode": "light",
   "id": "daca",
-  "title": "DACA (2012)",
+  "title": "DACA",
   "img": "images/light/daca.jpg",
   "fit": "cover",
   "summary": "Let many people brought to the U.S. as children work and study with protection from deportation.",
