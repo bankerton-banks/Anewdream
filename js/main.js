@@ -405,17 +405,6 @@ $('#intro').addEventListener('pointermove', e => { // letters shy away from the 
     s.style.transform = f ? `translate(${dx/d*f*k}px,${dy/d*f*k}px)` : '';
   });
 });
-/* entry title: split into letters (both halves share one set of positions) that shy away from the cursor */
-$$('.hin .st').forEach(p => { const txt = p.textContent; p.textContent = ''; [...txt].forEach(c => p.append(el('span', { textContent: c, className: c === ' ' ? 'sp' : '' }))); });
-$('#intro').addEventListener('pointermove', e => {
-  if (calm) return;
-  $$('.hin .st span').forEach(s => {
-    const r = s.getBoundingClientRect(), dx = r.x + r.width / 2 - e.clientX, dy = r.y + r.height / 2 - e.clientY, d = Math.hypot(dx, dy);
-    const range = 130, f = d < range ? (range - d) / range : 0;
-    s.style.transform = f ? `translate(${dx / d * f * 30}px,${dy / d * f * 30}px)` : '';
-  });
-});
-$('#intro').addEventListener('pointerleave', () => $$('.hin .st span').forEach(s => s.style.transform = ''));
 const intro = $('#intro');
 let entering = false;
 function enter(m) { // pick a mode, let the entry page show it, then step into the site

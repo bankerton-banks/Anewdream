@@ -580,3 +580,17 @@ body.dark .body.textonly .lead{background:#527373;color:#D3D3D3}
 
 /* the cursor is a small light grey ball everywhere (hover, grab and drag included) */
 *,*::before,*::after{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7' fill='%23D3D3D3'/%3E%3C/svg%3E") 10 10,auto!important}
+
+/* entry: the A New Dream wordmark (one image used as a mask, so each half colours it: purple in light, grey in dark) */
+.hin .st{font-size:0;line-height:0;color:inherit;background:currentColor;
+  -webkit-mask:url("../images/wordmark.png") center/100% 100% no-repeat;mask:url("../images/wordmark.png") center/100% 100% no-repeat;
+  left:var(--m);right:auto;width:calc(100vw - 2*var(--m));aspect-ratio:2400/580;top:calc(var(--m) - 4.5vw)}
+.half.l .hin .st{color:#9F5EE9}
+.half.r .hin .st{color:#D3D3D3}
+
+
+/* entry buttons: smaller, tighter, smaller type */
+.pill,.half .pill{gap:3px;padding:clamp(8px,.8vw,12px) clamp(18px,2vw,30px)}
+.lab span{font-size:var(--fs-ui)}
+.lab small{font-size:12px}
+.lab{gap:6px}
